@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>玉润修坊 · 智能销售登记系统</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+    body {
+      background: #f7f3ed;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .app-container {
+      max-width: 1500px;
+      width: 100%;
+      background: rgba(255, 251, 247, 0.95);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      border-radius: 36px;
+      padding: 24px 22px 30px;
+      border: 1px solid rgba(200, 180, 150, 0.3);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    h1 {
+      font-weight: 500;
+      font-size: 1.9rem;
+      color: #4a3a2a;
+      letter-spacing: 2px;
+    }
+    .login-area, .user-panel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ede3d6;
+      padding: 8px 18px;
+      border-radius: 40px;
+    }
+    select, input {
+      padding: 8px 14px;
+      border-radius: 25px;
+      border: 1px solid #cfbc9f;
+      background: white;
+      font-size: 0.9rem;
+    }
+    .btn {
+      background: #b39774;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:hover {
+      background: #9b7b5c;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #8b6f50;
+      color: #5a3e2b;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      background: #f3ede4;
+      border: 1px solid #cfbc9f;
+      padding: 10px 24px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: #b39774;
+      color: white;
+      border-color: #8b6f50;
+    }
+    .form-card {
+      background: #fffffffa;
+      border-radius: 28px;
+      padding: 22px 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 12px 30px rgba(140, 110, 70, 0.08);
+      border: 1px solid #ede3d6;
+    }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 15px;
+      align-items: flex-end;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 130px;
+      flex: 1 1 180px;
+    }
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #6b5a45;
+      margin-bottom: 5px;
+    }
+    .form-group input {
+      background: #fdfaf6;
+      border: 1px solid #ddd2c0;
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .checkbox-group {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+    .match-info {
+      background: #f0ebe1;
+      border-radius: 12px;
+      padding: 10px 15px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+      color: #5a4a3a;
+      border-left: 4px solid #b39774;
+    }
+    .table-wrapper {
+      border-radius: 24px;
+      background: #fefcf8;
+      overflow-x: auto;
+      box-shadow: 0 10px 28px rgba(100, 70, 40, 0.08);
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1800px;
+      white-space: nowrap;
+      font-size: 0.8rem;
+    }
+    th {
+      background: #f3ede4;
+      color: #4c3b28;
+      font-weight: 600;
+      padding: 10px 6px;
+      text-align: center;
+      border-bottom: 2px solid #cfbc9f;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    th .filter-icon {
+      margin-left: 4px;
+      font-size: 0.7rem;
+      opacity: 0.6;
+    }
+    th input.filter-input {
+      width: 90%;
+      margin: 4px auto;
+      padding: 4px;
+      font-size: 0.7rem;
+      border-radius: 10px;
+      border: 1px solid #cfbc9f;
+      display: block;
+    }
+    td {
+      padding: 8px 6px;
+      text-align: center;
+      border-bottom: 1px solid #ede3d4;
+      background: white;
+    }
+    td[contenteditable="true"] {
+      background: #fff9f2;
+      outline: 2px dashed #b39774;
+      cursor: text;
+    }
+    .delete-btn {
+      background: transparent;
+      border: 1px solid #d6bc9e;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .stats-dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+    .stats-summary {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #fdfaf6 0%, #f5ede1 100%);
+      border-radius: 20px;
+      padding: 20px;
+      flex: 1 1 200px;
+      border: 1px solid #e7dacb;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #4a3a2a;
+      margin: 10px 0;
+    }
+    .charts-container {
+      display: flex;
+      gap: 25px;
+      flex-wrap: wrap;
+    }
+    .chart-box {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      flex: 1 1 400px;
+      border: 1px solid #ede3d6;
+    }
+    .chart-title {
+      font-weight: 600;
+      color: #4a3a2a;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+    }
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .bar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar-label {
+      min-width: 60px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .bar-group {
+      flex: 1;
+      display: flex;
+      gap: 5px;
+      height: 30px;
+      align-items: center;
+    }
+    .bar {
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.5s ease;
+      position: relative;
+      min-width: 2px;
+    }
+    .bar-repair { background: linear-gradient(135deg, #c9a87c, #a0784a); }
+    .bar-actual { background: linear-gradient(135deg, #7cb89c, #4a7c5f); }
+    .bar-appreciation { background: linear-gradient(135deg, #c9b87c, #a08a4a); }
+    .bar-value {
+      font-size: 0.7rem;
+      margin-left: 5px;
+      font-weight: 600;
+    }
+    .pie-chart {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 250px;
+      position: relative;
+    }
+    .pie-svg {
+      width: 200px;
+      height: 200px;
+    }
+    .employee-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .employee-card {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      flex: 1 1 250px;
+      border: 1px solid #ede3d6;
+      border-left: 4px solid #b39774;
+    }
+    .employee-management {
+      margin-top: 20px;
+      background: #f9f5ef;
+      border-radius: 18px;
+      padding: 15px;
+    }
+    .success-message {
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <h1>🍃 玉润修坊 · 智能系统</h1>
+    <div id="loginPanel" class="login-area">
+      <select id="userSelect">
+        <option value="员工A">员工A</option>
+        <option value="员工B">员工B</option>
+        <option value="员工C">员工C</option>
+        <option value="admin">管理员</option>
+      </select>
+      <input type="password" id="passwordInput" placeholder="密码" style="width:100px;">
+      <button class="btn" onclick="login()">登录</button>
+    </div>
+    <div id="userPanel" style="display: none; align-items: center; gap: 12px;">
+      <span style="font-weight:600;" id="currentUserDisplay"></span>
+      <button class="btn-outline" onclick="logout()">退出</button>
+    </div>
+  </div>
+
+  <div id="appContent" style="display: none;">
+    <div class="mode-switch">
+      <button id="modeOpenBtn" class="mode-btn active" onclick="switchMode('open')">📋 开单登记</button>
+      <button id="modePaymentBtn" class="mode-btn" onclick="switchMode('payment')">💳 收款登记</button>
+      <button id="modeStatsBtn" class="mode-btn" onclick="switchMode('stats')">📊 销售统计</button>
+      <button id="modeEmployeeBtn" class="mode-btn admin-only" style="display:none;" onclick="switchMode('employee')">👥 员工管理</button>
+    </div>
+
+    <!-- 开单表单 -->
+    <div id="openFormCard" class="form-card">
+      <form id="openForm">
+        <div class="form-group"><label>👤 姓名</label><input type="text" id="empName" required></div>
+        <div class="form-group"><label>📅 开单日期</label><input type="date" id="orderDate" required></div>
+        <div class="form-group"><label>🧑 客户信息</label><input type="text" id="clientInfo" required></div>
+        <div class="form-group"><label>📞 客户电话</label><input type="text" id="clientPhone" required></div>
+        <div class="form-group"><label>🔢 玉器数量</label><input type="number" id="jadeCount" value="1" min="1"></div>
+        <div class="form-group"><label>💔 破损情况</label><input type="text" id="damageDesc"></div>
+        <div class="form-group"><label>💰 修复金额</label><input type="number" id="repairAmount" step="0.01"></div>
+        <div class="form-group"><label>📍 具体地址</label><input type="text" id="address"></div>
+        <button type="submit" class="btn">📋 提交开单</button>
+      </form>
+    </div>
+
+    <!-- 收款匹配表单 -->
+    <div id="paymentFormCard" class="form-card" style="display: none;">
+      <form id="paymentForm">
+        <div class="form-group" style="flex: 2 1 300px;">
+          <label>📞 客户电话（匹配开单记录）</label>
+          <input type="text" id="searchPhone" placeholder="输入客户电话自动匹配" required>
+        </div>
+        <div id="matchInfo" class="match-info" style="display: none; width: 100%;"></div>
+        <div class="form-group"><label>✅ 是否签收</label><div class="checkbox-group"><input type="checkbox" id="isSigned"><span>已签收</span></div></div>
+        <div class="form-group"><label>📦 收货日期</label><input type="date" id="receiveDate"></div>
+        <div class="form-group"><label>💳 收款日期</label><input type="date" id="paymentDate"></div>
+        <div class="form-group"><label>💵 实收金额</label><input type="number" id="actualAmount" step="0.01"></div>
+        <div class="form-group"><label>🔧 维修金额</label><input type="number" id="maintenanceAmount" step="0.01"></div>
+        <div class="form-group"><label>🚚 邮费</label><input type="number" id="postage" step="0.01" value="0"></div>
+        <div class="form-group"><label>✨ 增值金额</label><input type="number" id="appreciationAmount" step="0.01" value="0"></div>
+        <button type="submit" class="btn" id="paymentSubmitBtn">💳 提交收款</button>
+      </form>
+      <div id="successMessage" class="success-message"></div>
+    </div>
+
+    <!-- 数据表格 -->
+    <div id="tableContainer" class="table-wrapper">
+      <table id="dataTable">
+        <thead id="tableHeader"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 统计面板 -->
+    <div id="statsPanel" style="display: none;">
+      <div style="margin:10px 0; display:flex; gap:15px; align-items:center;">
+        <input type="month" id="statsMonth" onchange="renderStats()">
+        <span style="color:#6b5a45;">选择月份查看统计</span>
+      </div>
+      <div id="statsContent" class="stats-dashboard"></div>
+    </div>
+
+    <!-- 员工管理面板 -->
+    <div id="employeePanel" class="employee-management admin-only" style="display: none;">
+      <h3>👥 员工账户管理</h3>
+      <div style="display:flex; gap:15px; flex-wrap:wrap; margin:15px 0;">
+        <input type="text" id="newEmpName" placeholder="新员工姓名">
+        <input type="password" id="newEmpPass" placeholder="设置密码">
+        <button class="btn" onclick="addEmployee()">➕ 添加员工</button>
+      </div>
+      <div id="employeeList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const STORAGE_KEY = 'jade_system_v5';
+    const EMPLOYEE_STORAGE = 'jade_employees_v5';
+    
+    // 初始化默认员工账户
+    if (!localStorage.getItem(EMPLOYEE_STORAGE)) {
+      const defaultEmployees = [
+        { name: '员工A', password: '123' },
+        { name: '员工B', password: '123' },
+        { name: '员工C', password: '123' },
+        { name: 'admin', password: 'admin123', role: 'admin' }
+      ];
+      localStorage.setItem(EMPLOYEE_STORAGE, JSON.stringify(defaultEmployees));
+    }
+    
+    let currentUser = null;
+    let currentMode = 'open';
+    let filters = {};
+
+    function loadEmployees() {
+      return JSON.parse(localStorage.getItem(EMPLOYEE_STORAGE) || '[]');
+    }
+    function saveEmployees(emps) {
+      localStorage.setItem(EMPLOYEE_STORAGE, JSON.stringify(emps));
+    }
+    function loadRecords() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function getVisibleRecords() {
+      const all = loadRecords();
+      if (!currentUser) return [];
+      let records = currentUser.role === 'admin' ? all : all.filter(r => r.employee === currentUser.name);
+      Object.keys(filters).forEach(key => {
+        const val = filters[key].toLowerCase();
+        if (val) {
+          records = records.filter(r => String(r[key] || '').toLowerCase().includes(val));
+        }
+      });
+      return records;
+    }
+
+    function renderTableHeader() {
+      const headers = ['姓名','开单日期','客户信息','客户电话','玉器数量','破损情况','修复金额','是否签收','收货日期','收款日期','实收金额','维修金额','邮费','增值金额','具体地址','操作'];
+      const keys = ['employee','orderDate','clientInfo','clientPhone','jadeCount','damageDesc','repairAmount','isSigned','receiveDate','paymentDate','actualAmount','maintenanceAmount','postage','appreciationAmount','address'];
+      const thead = document.getElementById('tableHeader');
+      thead.innerHTML = '';
+      const tr = document.createElement('tr');
+      headers.forEach((h, i) => {
+        const th = document.createElement('th');
+        th.innerHTML = `${h} <span class="filter-icon" onclick="toggleFilter(event, '${keys[i]}')">🔍</span>`;
+        th.dataset.key = keys[i];
+        tr.appendChild(th);
+      });
+      thead.appendChild(tr);
+    }
+
+    window.toggleFilter = function(event, key) {
+      event.stopPropagation();
+      const th = event.target.closest('th');
+      const existing = th.querySelector('input.filter-input');
+      if (existing) {
+        existing.remove();
+        delete filters[key];
+        renderTable();
+        return;
+      }
+      const input = document.createElement('input');
+      input.className = 'filter-input';
+      input.placeholder = '筛选...';
+      input.value = filters[key] || '';
+      input.oninput = (e) => {
+        filters[key] = e.target.value;
+        renderTable();
+      };
+      input.onclick = (e) => e.stopPropagation();
+      th.appendChild(input);
+      input.focus();
+    };
+
+    function renderTable() {
+      const records = getVisibleRecords();
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      if (records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="16" style="text-align:center; padding:28px;">暂无记录</td></tr>';
+        return;
+      }
+      records.forEach(rec => {
+        const row = document.createElement('tr');
+        const fields = ['employee','orderDate','clientInfo','clientPhone','jadeCount','damageDesc','repairAmount','isSigned','receiveDate','paymentDate','actualAmount','maintenanceAmount','postage','appreciationAmount','address'];
+        fields.forEach(f => {
+          const td = document.createElement('td');
+          let val = rec[f];
+          if (f === 'isSigned') val = val ? '✅已签收' : '❌未签收';
+          td.textContent = val ?? '';
+          const canEdit = currentUser && (currentUser.role === 'admin' || rec.employee === currentUser.name);
+          if (canEdit && !['employee','clientPhone','isSigned'].includes(f)) {
+            td.contentEditable = 'true';
+            td.dataset.id = rec.id;
+            td.dataset.field = f;
+            td.addEventListener('blur', function() {
+              updateCell(this.dataset.id, this.dataset.field, this.textContent);
+            });
+          }
+          row.appendChild(td);
+        });
+        const actionTd = document.createElement('td');
+        const canDelete = currentUser && (currentUser.role === 'admin' || rec.employee === currentUser.name);
+        if (canDelete) {
+          const delBtn = document.createElement('button');
+          delBtn.textContent = '删除';
+          delBtn.className = 'delete-btn';
+          delBtn.onclick = () => deleteRecord(rec.id);
+          actionTd.appendChild(delBtn);
+        }
+        row.appendChild(actionTd);
+        tbody.appendChild(row);
+      });
+    }
+
+    function updateCell(id, field, value) {
+      let all = loadRecords();
+      const record = all.find(r => r.id === id);
+      if (!record) return;
+      if (currentUser.role !== 'admin' && record.employee !== currentUser.name) return;
+      if (['jadeCount','repairAmount','actualAmount','maintenanceAmount','postage','appreciationAmount'].includes(field)) {
+        record[field] = parseFloat(value) || 0;
+      } else {
+        record[field] = value;
+      }
+      saveRecords(all);
+      renderTable();
+    }
+
+    function deleteRecord(id) {
+      if (!currentUser) return;
+      let all = loadRecords();
+      const record = all.find(r => r.id === id);
+      if (!record) return;
+      if (currentUser.role !== 'admin' && record.employee !== currentUser.name) {
+        alert('权限不足：只能删除自己的记录。');
+        return;
+      }
+      if (confirm('确定删除这条记录吗？')) {
+        all = all.filter(r => r.id !== id);
+        saveRecords(all);
+        renderTable();
+        if (currentMode === 'stats') renderStats();
+      }
+    }
+
+    // 开单提交
+    document.getElementById('openForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const record = {
+        id: Date.now().toString(),
+        employee: document.getElementById('empName').value.trim(),
+        orderDate: document.getElementById('orderDate').value,
+        clientInfo: document.getElementById('clientInfo').value.trim(),
+        clientPhone: document.getElementById('clientPhone').value.trim(),
+        jadeCount: parseInt(document.getElementById('jadeCount').value) || 1,
+        damageDesc: document.getElementById('damageDesc').value,
+        repairAmount: parseFloat(document.getElementById('repairAmount').value) || 0,
+        isSigned: false,
+        receiveDate: '',
+        paymentDate: '',
+        actualAmount: 0,
+        maintenanceAmount: 0,
+        postage: 0,
+        appreciationAmount: 0,
+        address: document.getElementById('address').value.trim()
+      };
+      if (!record.clientPhone) { alert('客户电话必填'); return; }
+      const all = loadRecords();
+      all.push(record);
+      saveRecords(all);
+      renderTable();
+      if (currentMode === 'stats') renderStats();
+      
+      // 重置表单
+      document.getElementById('clientInfo').value = '';
+      document.getElementById('clientPhone').value = '';
+      document.getElementById('jadeCount').value = '1';
+      document.getElementById('damageDesc').value = '';
+      document.getElementById('repairAmount').value = '';
+      document.getElementById('address').value = '';
+      document.getElementById('orderDate').value = new Date().toISOString().slice(0,10);
+      
+      // 保持姓名栏状态
+      if (currentUser.role === 'employee') {
+        document.getElementById('empName').value = currentUser.name;
+        document.getElementById('empName').disabled = true;
+      } else {
+        document.getElementById('empName').disabled = false;
+      }
+      
+      alert('开单登记成功！');
+    });
+
+    // 收款匹配与提交
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!currentUser) { alert('请先登录'); return; }
+      
+      const phone = document.getElementById('searchPhone').value.trim();
+      if (!phone) { alert('请输入客户电话号码'); return; }
+      
+      const all = loadRecords();
+      const candidates = all.filter(r => 
+        r.employee === currentUser.name && 
+        r.clientPhone === phone
+      );
+      
+      if (candidates.length === 0) {
+        alert(`未找到您名下的电话 ${phone} 的开单记录，请先进行开单登记。`);
+        return;
+      }
+      
+      const target = candidates[candidates.length - 1];
+      target.isSigned = document.getElementById('isSigned').checked;
+      target.receiveDate = document.getElementById('receiveDate').value;
+      target.paymentDate = document.getElementById('paymentDate').value;
+      target.actualAmount = parseFloat(document.getElementById('actualAmount').value) || 0;
+      target.maintenanceAmount = parseFloat(document.getElementById('maintenanceAmount').value) || 0;
+      target.postage = parseFloat(document.getElementById('postage').value) || 0;
+      target.appreciationAmount = parseFloat(document.getElementById('appreciationAmount').value) || 0;
+      
+      saveRecords(all);
+      renderTable();
+      if (currentMode === 'stats') renderStats();
+      
+      const successMsg = document.getElementById('successMessage');
+      successMsg.textContent = `✅ 收款登记成功！已更新客户 ${target.clientInfo} 的收款信息`;
+      successMsg.style.display = 'block';
+      
+      this.reset();
+      document.getElementById('matchInfo').style.display = 'none';
+      
+      setTimeout(() => { successMsg.style.display = 'none'; }, 3000);
+    });
+
+    document.getElementById('searchPhone').addEventListener('input', function() {
+      const phone = this.value.trim();
+      const matchInfo = document.getElementById('matchInfo');
+      const submitBtn = document.getElementById('paymentSubmitBtn');
+      
+      if (!phone) {
+        matchInfo.style.display = 'none';
+        submitBtn.disabled = false;
+        return;
+      }
+      
+      if (!currentUser || currentUser.role === 'admin') {
+        matchInfo.style.display = 'block';
+        matchInfo.innerHTML = '⚠️ 管理员请使用员工账号进行收款登记';
+        submitBtn.disabled = true;
+        return;
+      }
+      
+      const records = loadRecords().filter(r => 
+        r.employee === currentUser.name && 
+        r.clientPhone === phone
+      );
+      
+      matchInfo.style.display = 'block';
+      if (records.length > 0) {
+        const last = records[records.length - 1];
+        matchInfo.innerHTML = `🔍 匹配到 <strong>${records.length}</strong> 条记录<br>
+          最近开单：<strong>${last.clientInfo}</strong> | 
+          修复金额：<strong>¥${last.repairAmount}</strong> | 
+          开单日期：${last.orderDate}
+          ${last.isSigned ? ' | <span style="color:green;">已签收</span>' : ' | <span style="color:orange;">未签收</span>'}`;
+        submitBtn.disabled = false;
+      } else {
+        matchInfo.innerHTML = `❌ 未找到电话 <strong>${phone}</strong> 的开单记录`;
+        submitBtn.disabled = true;
+      }
+    });
+
+    function renderStats() {
+      if (currentMode !== 'stats') return;
+      const month = document.getElementById('statsMonth').value;
+      const all = loadRecords();
+      const filtered = month ? all.filter(r => r.orderDate?.startsWith(month)) : all;
+      const employees = [...new Set(filtered.map(r=>r.employee))];
+      
+      const empData = employees.map(emp => {
+        const records = filtered.filter(r => r.employee === emp);
+        return {
+          name: emp,
+          count: records.length,
+          repairTotal: records.reduce((s,r) => s + (r.repairAmount||0), 0),
+          actualTotal: records.reduce((s,r) => s + (r.actualAmount||0), 0),
+          appreciationTotal: records.reduce((s,r) => s + (r.appreciationAmount||0), 0)
+        };
+      });
+
+      const totalOrders = empData.reduce((s,e) => s + e.count, 0);
+      const totalRepair = empData.reduce((s,e) => s + e.repairTotal, 0);
+      const totalActual = empData.reduce((s,e) => s + e.actualTotal, 0);
+      const maxAmount = Math.max(...empData.map(e => Math.max(e.repairTotal, e.actualTotal, e.appreciationTotal)), 1);
+
+      let html = `
+        <div class="stats-summary">
+          <div class="stat-card">
+            <div style="color:#6b5a45;">📋 总订单数</div>
+            <div class="stat-value">${totalOrders}</div>
+          </div>
+          <div class="stat-card">
+            <div style="color:#6b5a45;">💰 总修复金额</div>
+            <div class="stat-value">¥${totalRepair.toFixed(2)}</div>
+          </div>
+          <div class="stat-card">
+            <div style="color:#6b5a45;">💵 总实收金额</div>
+            <div class="stat-value">¥${totalActual.toFixed(2)}</div>
+          </div>
+        </div>
+        <div class="charts-container">
+          <div class="chart-box">
+            <div class="chart-title">📊 金额对比柱形图</div>
+            <div class="bar-chart">
+      `;
+
+      empData.forEach(emp => {
+        const repairWidth = maxAmount > 0 ? (emp.repairTotal / maxAmount * 100) : 0;
+        const actualWidth = maxAmount > 0 ? (emp.actualTotal / maxAmount * 100) : 0;
+        const appreciationWidth = maxAmount > 0 ? (emp.appreciationTotal / maxAmount * 100) : 0;
+        html += `
+          <div class="bar-item">
+            <div class="bar-label">${emp.name}</div>
+            <div class="bar-group">
+              <div class="bar bar-repair" style="width:${repairWidth}%"></div>
+              <span class="bar-value">修复 ¥${emp.repairTotal.toFixed(0)}</span>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"></div>
+            <div class="bar-group">
+              <div class="bar bar-actual" style="width:${actualWidth}%"></div>
+              <span class="bar-value">实收 ¥${emp.actualTotal.toFixed(0)}</span>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"></div>
+            <div class="bar-group">
+              <div class="bar bar-appreciation" style="width:${appreciationWidth}%"></div>
+              <span class="bar-value">增值 ¥${emp.appreciationTotal.toFixed(0)}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `
+            </div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">🥧 订单数量占比</div>
+            <div class="pie-chart">
+              <svg class="pie-svg" viewBox="0 0 200 200">
+      `;
+
+      const colors = ['#c9a87c','#7cb89c','#c9b87c','#b8977c','#8cb89c','#a8b87c'];
+      let cumulativeAngle = 0;
+      empData.forEach((emp, i) => {
+        const percentage = totalOrders > 0 ? (emp.count / totalOrders) : 0;
+        const angle = percentage * 360;
+        const x1 = 100 + 80 * Math.cos(cumulativeAngle * Math.PI / 180);
+        const y1 = 100 + 80 * Math.sin(cumulativeAngle * Math.PI / 180);
+        cumulativeAngle += angle;
+        const x2 = 100 + 80 * Math.cos(cumulativeAngle * Math.PI / 180);
+        const y2 = 100 + 80 * Math.sin(cumulativeAngle * Math.PI / 180);
+        const largeArc = angle > 180 ? 1 : 0;
+        html += `<path d="M100,100 L${x1},${y1} A80,80 0 ${largeArc},1 ${x2},${y2} Z" fill="${colors[i]}" stroke="white" stroke-width="2"/>`;
+      });
+
+      html += `
+              </svg>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px;">
+      `;
+      empData.forEach((emp, i) => {
+        const percentage = totalOrders > 0 ? ((emp.count / totalOrders) * 100).toFixed(1) : 0;
+        html += `<div style="display:flex; align-items:center; gap:5px;"><div style="width:12px;height:12px;background:${colors[i]};border-radius:3px;"></div>${emp.name} (${percentage}%)</div>`;
+      });
+      html += `</div></div></div>`;
+
+      html += `<div class="employee-cards">`;
+      empData.forEach(emp => {
+        html += `
+          <div class="employee-card">
+            <strong style="font-size:1.1rem;">👤 ${emp.name}</strong>
+            <p style="margin:8px 0;">📋 订单数: <strong>${emp.count}</strong></p>
+            <p>💰 修复额: <strong>¥${emp.repairTotal.toFixed(2)}</strong></p>
+            <p>💵 实收额: <strong>¥${emp.actualTotal.toFixed(2)}</strong></p>
+            <p>✨ 增值额: <strong>¥${emp.appreciationTotal.toFixed(2)}</strong></p>
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      document.getElementById('statsContent').innerHTML = html;
+    }
+
+    function renderEmployeeList() {
+      const emps = loadEmployees().filter(e => e.name !== 'admin');
+      const list = document.getElementById('employeeList');
+      list.innerHTML = emps.map(e => `
+        <div style="display:flex; gap:10px; align-items:center; margin:5px 0; flex-wrap:wrap;">
+          <span style="font-weight:600;">${e.name}</span>
+          <input type="password" placeholder="新密码" id="pass_${e.name}" style="width:120px;">
+          <button class="btn-outline" onclick="changePassword('${e.name}')">修改密码</button>
+          <button class="delete-btn" onclick="deleteEmployee('${e.name}')">删除</button>
+        </div>
+      `).join('');
+    }
+
+    window.addEmployee = function() {
+      const name = document.getElementById('newEmpName').value.trim();
+      const pass = document.getElementById('newEmpPass').value.trim();
+      if (!name || !pass) return alert('填写完整');
+      const emps = loadEmployees();
+      if (emps.find(e => e.name === name)) return alert('员工已存在');
+      emps.push({ name, password: pass });
+      saveEmployees(emps);
+      renderEmployeeList();
+      updateUserSelect();
+      alert('员工添加成功！');
+    };
+
+    window.changePassword = function(name) {
+      const newPass = document.getElementById(`pass_${name}`).value;
+      if (!newPass) return alert('请输入新密码');
+      const emps = loadEmployees();
+      const emp = emps.find(e => e.name === name);
+      if (emp) emp.password = newPass;
+      saveEmployees(emps);
+      alert('密码已更新');
+    };
+
+    window.deleteEmployee = function(name) {
+      if (!confirm(`确定删除员工 ${name}？`)) return;
+      let emps = loadEmployees();
+      emps = emps.filter(e => e.name !== name);
+      saveEmployees(emps);
+      renderEmployeeList();
+      updateUserSelect();
+    };
+
+    function updateUserSelect() {
+      const select = document.getElementById('userSelect');
+      const emps = loadEmployees();
+      select.innerHTML = emps.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+    }
+
+    window.switchMode = function(mode) {
+      currentMode = mode;
+      document.getElementById('modeOpenBtn').classList.remove('active');
+      document.getElementById('modePaymentBtn').classList.remove('active');
+      document.getElementById('modeStatsBtn').classList.remove('active');
+      document.getElementById('modeEmployeeBtn').classList.remove('active');
+      
+      if (mode === 'open') document.getElementById('modeOpenBtn').classList.add('active');
+      if (mode === 'payment') document.getElementById('modePaymentBtn').classList.add('active');
+      if (mode === 'stats') document.getElementById('modeStatsBtn').classList.add('active');
+      if (mode === 'employee') document.getElementById('modeEmployeeBtn').classList.add('active');
+      
+      document.getElementById('openFormCard').style.display = mode==='open' ? 'block' : 'none';
+      document.getElementById('paymentFormCard').style.display = mode==='payment' ? 'block' : 'none';
+      document.getElementById('statsPanel').style.display = mode==='stats' ? 'block' : 'none';
+      document.getElementById('employeePanel').style.display = mode==='employee' ? 'block' : 'none';
+      document.getElementById('tableContainer').style.display = (mode==='open' || mode==='payment') ? 'block' : 'none';
+      
+      if (mode === 'stats') renderStats();
+      if (mode === 'employee') renderEmployeeList();
+    };
+
+    window.login = function() {
+      const user = document.getElementById('userSelect').value;
+      const pass = document.getElementById('passwordInput').value;
+      const emps = loadEmployees();
+      const account = emps.find(e => e.name === user);
+      if (!account || account.password !== pass) { 
+        alert('密码错误！员工默认密码：123，管理员密码：admin123'); 
+        return; 
+      }
+      currentUser = { name: user, role: account.role || 'employee' };
+      document.getElementById('loginPanel').style.display = 'none';
+      document.getElementById('userPanel').style.display = 'flex';
+      document.getElementById('currentUserDisplay').textContent = `${currentUser.name} (${currentUser.role==='admin'?'管理员':'员工'})`;
+      document.getElementById('appContent').style.display = 'block';
+      
+      const adminElements = document.querySelectorAll('.admin-only');
+      adminElements.forEach(el => {
+        el.style.display = currentUser.role === 'admin' ? 'block' : 'none';
+      });
+      if (currentUser.role === 'admin') {
+        document.getElementById('modeEmployeeBtn').style.display = 'inline-block';
+      } else {
+        document.getElementById('modeEmployeeBtn').style.display = 'none';
+      }
+      
+      if (currentUser.role === 'employee') {
+        document.getElementById('empName').value = currentUser.name;
+        document.getElementById('empName').disabled = true;
+      } else {
+        document.getElementById('empName').disabled = false;
+        document.getElementById('empName').value = '';
+      }
+      document.getElementById('orderDate').value = new Date().toISOString().slice(0,10);
+      document.getElementById('statsMonth').value = new Date().toISOString().slice(0,7);
+      renderTableHeader();
+      renderTable();
+      updateUserSelect();
+      switchMode('open');
+    };
+
+    window.logout = function() {
+      currentUser = null;
+      filters = {};
+      document.getElementById('loginPanel').style.display = 'flex';
+      document.getElementById('userPanel').style.display = 'none';
+      document.getElementById('appContent').style.display = 'none';
+      document.getElementById('passwordInput').value = '';
+    };
+
+    // 初始化
+    renderTableHeader();
+    updateUserSelect();
+    document.getElementById('statsMonth').value = new Date().toISOString().slice(0,7);
+  })();
+</script>
+</body>
+</html>
